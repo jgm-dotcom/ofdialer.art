@@ -46,7 +46,7 @@ button:disabled{opacity:.4;cursor:default}
 .nav a,.nav button,.tools button,footer a,.switch button,.like,.filters button{transition:color .18s}
 .nav a:hover,.nav button:hover,.nav [aria-expanded=true],.nav [aria-pressed=true],footer a:hover,.switch button:enabled:hover,.tools button:hover,.tools [aria-expanded=true],.tools [aria-pressed=true]{color:var(--gold)}
 #savedCount{font-size:.88rem;color:var(--gold)}
-#saved[aria-pressed=true] svg,#keep[aria-pressed=true] svg,.like[aria-pressed=true] svg{fill:var(--gold);stroke:var(--gold)}
+#saved[data-has-saved] svg,#keep[aria-pressed=true] svg,.like[aria-pressed=true] svg{fill:var(--saved-heart);stroke:var(--saved-heart)}
 #menu{display:none}
 .houses{position:relative}
 .houses>button{gap:6px}
@@ -275,7 +275,7 @@ dialog.enlarged{width:min(96vw,92dvh,1260px)}
 }
 
 #provenance{display:flex;flex-wrap:wrap;gap:.35rem 1rem;color:var(--muted);font-size:.94rem;line-height:1.45;padding-top:1rem}
-#provenance span{flex-basis:100%}
+#provenance>span{flex-basis:100%}
 #provenance a{color:var(--gold);text-underline-offset:.25em}
 #provenance a:hover{text-decoration:underline}
 .details #keep{margin-top:1rem}
@@ -578,8 +578,27 @@ h1{
  .hero .mint-meter{font-size:.77rem}
 }
 @media(forced-colors:active){.mint-meter progress{appearance:auto;height:7px}}
+
+/* The orange behind FLINT, with a little extra red for favourites. */
+:root{--bitcoin:#f25202;--saved-heart:#fc4211}
+.bitcoin{color:var(--bitcoin)}
+.note-inner{align-items:start;grid-template-columns:.92fr 1.08fr;gap:clamp(44px,6vw,112px)}
+.note-lead .quote{font:italic clamp(1.55rem,2.25vw,2.7rem)/1.2 var(--title);letter-spacing:-.01em;color:var(--gold);margin:1.35rem 0 2.2rem;max-width:25em;text-wrap:balance}
+.note-lead .quote em{font:inherit}
+.copy{max-width:40rem}
+.copy p{font-size:clamp(1.0625rem,1.24vw,1.325rem);text-wrap:pretty}
+.copy>p:first-child{margin-top:0}
+.closing{margin-top:2rem}
+.closing p:first-child{font:italic clamp(1.55rem,2vw,2.45rem)/1.2 var(--title);color:var(--gold);text-wrap:pretty}
+.closing p+p{margin-top:.75rem}
+@media(min-width:901px) and (min-height:680px){.note-lead{position:sticky;top:calc(var(--nav) + 3rem)}}
+@media(max-width:900px){
+ .note-inner{display:block;max-width:39rem}
+ .note-lead .quote{margin:1.05rem 0 1.65rem;font-size:clamp(1.55rem,5vw,2.05rem)}
+ .copy{margin-top:1.75rem}
+}
 </style>
-<script defer src="../Forders/gallery.js?v=still27"></script>
+<script defer src="../Forders/gallery.js?v=still29"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icons" aria-hidden="true">
@@ -710,7 +729,7 @@ h1{
    <p class="edition">Gold Editions</p>
   </div>
   <div class="intro">
-   <p>60 unique Bitcoin Ordinals <span class="credit">by Dialer</span></p>
+   <p>60 unique <span class="bitcoin">Bitcoin</span> Ordinals <span class="credit">by Dialer</span></p>
    <a class="cover-mint" href="https://gamma.io/ordinals/collections/cmxwd4ref0001js08iesuttue/items" target="_blank" rel="noopener noreferrer">Mint on Gamma</a>
    <div class="mint-meter" data-feed="../Forders/mint.json" hidden>
     <progress max="60" value="0" aria-label="Mints claimed on Gamma"></progress>
@@ -750,14 +769,23 @@ h1{
  </section>
  <section id="note" class="note" aria-labelledby="noteTitle">
   <div class="shell note-inner">
-   <div class="trio"><img src="../Forders/trio.webp" loading="lazy" alt="GOGO, FLINT and PERPLEX0, one portrait from each House, presented in gold frames" width="2172" height="724"></div>
-   <div class="copy">
+   <div class="note-lead">
     <h2 id="noteTitle">Artist’s Note</h2>
-    <p class="quote">“I’ve sentenced these Forders to hanging out as collectable cards on the digital boards.”</p>
-    <p>The characters I first painted in ’21 are back for their Bitcoin debut, on the banks of the currents and various BTC orders.</p>
-    <p>Three digital dashes. Hand painting in Photoshop, AI assistance and Web3.</p>
-    <p>Good for keeping at your place.</p>
-    <p>A little anamnesis as the project unfolds. The full meaning remains undisclosed.</p>
+    <p class="quote"><em>For those whose appreciation of scarcity extends beyond the currency itself.</em></p>
+    <div class="trio"><img src="../Forders/trio.webp" loading="lazy" alt="GOGO, FLINT and PERPLEX0, one portrait from each House, presented in gold frames" width="2172" height="724"></div>
+   </div>
+   <div class="copy">
+    <p>I’ve sentenced the Forders to hang out as collectable, gold-bordered special edition art pieces.</p>
+    <p>My characters, first painted in ’21, are back and reimagined for their debut.</p>
+    <p>Hand-painted with various adaptations of the tools available to me, AI included. The art is then revisited and repainted by hand to preserve the integrity of my style and conceal, to the nth degree, the influence of anything other than my own.</p>
+    <p>I imagine, in years to come, we’ll look back on these as a rather wonderful anamnesis of my characters.</p>
+    <p>How rare a thing it will be, then, to have held a one of one.</p>
+    <p>And so I present to you the first of what I would consider luxury pieces in the existence of my work thus far.</p>
+    <p>The traits of these characters, and indeed who they become, will continue to evolve. These sixty special editions of Forders, however, will forever hold their place as the first setting in gold of what I like to call a gem.</p>
+    <div class="closing">
+     <p><em>I’ve always thought a store of value ought to have a little art on the walls.</em></p>
+     <p>One can tell a great deal about a collector by what hangs in their store of value.</p>
+    </div>
     <em class="signature">Dialer</em>
    </div>
   </div>

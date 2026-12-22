@@ -1739,6 +1739,7 @@ function announce(message){
 function savedState(){
  $('#savedCount').hidden=saved.size===0;
  $('#savedCount').textContent=saved.size;
+ savedButton.toggleAttribute('data-has-saved',saved.size>0);
  savedButton.setAttribute('aria-pressed',savedOnly);
  savedButton.setAttribute('aria-label','Saved portraits, '+saved.size);
 }
@@ -1852,6 +1853,17 @@ function enlarge(on){
 // Only add confirmed matches by portrait file number. Omit unknown fields.
 // Record fields: inscription, address, listing (Gamma URL), checkedAt (ISO UTC).
 const records = new Map();
+function appendBitcoin(parent,text){
+ for(const part of String(text).split(/(\bbitcoin\b)/i)){
+  if(!part)continue;
+  if(part.toLowerCase()!=='bitcoin'){parent.append(part);continue}
+  const word=document.createElement('span');
+  word.className='bitcoin';
+  word.textContent=part;
+  parent.append(word);
+ }
+}
+
 function showRecord(id){
  const record=records.get(id);
  const box=$('#provenance');
@@ -1867,7 +1879,7 @@ function showRecord(id){
  const age=Date.now()-Date.parse(record.checkedAt);
  const recent=age>=0 && age<3600000;
  const listed=recent && /^https:\/\/gamma\.io\/ordinals\//.test(record.listing);
- box.append(listed?'Available for acquisition':'Inscribed on Bitcoin');
+ const status=document.createElement('span');appendBitcoin(status,listed?'Available for acquisition':'Inscribed on Bitcoin');box.append(status);
  if(recent && record.address){
   const holder=document.createElement('span');
   holder.textContent='Holder · '+record.address.slice(0,6)+'…'+record.address.slice(-5);
@@ -1884,7 +1896,7 @@ function displayItem(item){
  showRecord(item.id);
  $('#traits').replaceChildren(...item.attributes.map(({trait_type,value})=>{
   const row=document.createElement('div'),label=document.createElement('dt'),detail=document.createElement('dd');
-  label.textContent=trait_type;detail.textContent=value;row.append(label,detail);return row;
+  appendBitcoin(label,trait_type);appendBitcoin(detail,value);row.append(label,detail);return row;
  }));
  const n=sequence.indexOf(item);
  $('#position').textContent=(n+1)+' / '+sequence.length;
