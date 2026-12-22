@@ -1510,7 +1510,6 @@ if(location.hostname==='ofdialer.art'&&/^\/Forders\/(index\.html)?$/.test(locati
 }
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
-document.documentElement.style.setProperty('--folio-bg','url("'+document.querySelector('.leather').src+'")');
 for(const [i,id] of [2,22,41].entries())portraits[id+'.webp']=document.querySelectorAll('#houseMenu img')[i].src;
 const focused=$('#featured'), stage=$('.stage');
 const menu=$('#menu'), primary=$('#primary'), houseButton=$('#houses'), houseMenu=$('#houseMenu');
@@ -1520,96 +1519,10 @@ let all=[], house='', savedOnly=false, visibleCount=pageSize, results=[], sequen
 let saved=new Set(), storageOK=true, toastTimer, returnTo=null, detailOrigin='';
 try{saved=new Set(JSON.parse(localStorage.getItem(storeKey)||'[]'))}catch{storageOK=false}
 
-// The original paintings remain visible if autoplay is unavailable.
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-const releaseTimers=new WeakMap();
-let loops=null;
-function removePreview(box){
- clearTimeout(releaseTimers.get(box));
- const v=box.querySelector('.motion-preview');
- if(!v)return;
- v.remove();
- v.pause();
- v.removeAttribute('src');
- v.load();
-}
-function startPreview(box){
- clearTimeout(releaseTimers.get(box));
- if(!loops||!box.isConnected||reducedMotion.matches||document.hidden)return;
- const old=box.querySelector('.motion-preview');
- if(old){if(old.paused)old.play().catch(()=>{});return}
- const src=loops[box.dataset.idle];
- if(!src)return;
- const video=document.createElement('video');
- video.className='motion-preview';
- video.setAttribute('aria-hidden','true');
- video.setAttribute('muted','');
- video.defaultMuted=true;
- video.muted=true;
- video.loop=true;
- video.playsInline=true;
- video.autoplay=true;
- video.disablePictureInPicture=true;
- video.onplaying=()=>requestAnimationFrame(()=>{
-  if(video.isConnected&&!video.paused)video.classList.add('loaded');
- });
- video.onerror=()=>video.remove();
- video.src=src;
- box.append(video);
- video.play().catch(()=>{});
-}
-const visibleBoxes=new Set();
-const motionObserver='IntersectionObserver' in window?new IntersectionObserver(entries=>{
- for(const entry of entries){
-  const box=entry.target;
-  if(!box.isConnected){visibleBoxes.delete(box);continue}
-  if(entry.isIntersecting){
-   visibleBoxes.add(box);
-   startPreview(box);
-  }else{
-   visibleBoxes.delete(box);
-   clearTimeout(releaseTimers.get(box));
-   releaseTimers.set(box,setTimeout(()=>removePreview(box),3200));
-  }
- }
-},{rootMargin:'96px 0px'}):null;
-function watchPreview(box){
- if(reducedMotion.matches)return;
- if(motionObserver)motionObserver.observe(box);
- else queueMicrotask(()=>{if(box.isConnected){visibleBoxes.add(box);startPreview(box)}});
-}
-function addPreview(box,id){
- box.dataset.idle=box===focused?'cover':String(id);
- watchPreview(box);
-}
-function forgetPreview(box){
- visibleBoxes.delete(box);
- motionObserver?.unobserve(box);
- removePreview(box);
-}
-reducedMotion.addEventListener('change',()=>{
- for(const box of $('[data-idle]')){
-  forgetPreview(box);
-  watchPreview(box);
- }
-});
-function resumeVisible(){
- for(const box of visibleBoxes)startPreview(box);
-}
-function setLoops(clips){
- loops=clips;
- resumeVisible();
-}
-document.addEventListener('visibilitychange',()=>{
- if(!document.hidden)resumeVisible();
- else for(const v of $('.motion-preview'))v.pause();
-});
-document.addEventListener('pointerup',resumeVisible,{once:true,passive:true});
-addPreview(focused,22);
 
 
 const soundButton=$('#sound'),soundKey='dialer.forders.clicks';
-let soundOn=true,audio,pressTone,hoverTone,playing;
+let soundOn=true,audio,hoverTone,playing;
 let hoverTimer,quietUntil=0,soundRequest=0;
 try{soundOn=localStorage.getItem(soundKey)!=='off'}catch{}
 function paintSound(){
@@ -1619,34 +1532,96 @@ function paintSound(){
 }
 paintSound();
 
-// A padded case latch. Brief, irregular resonances give the press weight
-// without a sustained note. Hover uses only the lighter contact.
-function makeContact(soft){
+// Polished pen cap. A very short bright catch, then the spring snapping home.
+const penClicks=[];
+let latch=0;
+function makeContact(soft,release=false){
  const rate=audio.sampleRate;
- const buffer=audio.createBuffer(1,Math.ceil(rate*(soft ? .045 : .08)),rate);
- const data=buffer.getChannelData(0);
- let seed=5239;
- function tap(offset,weight,scale){
-  let grain=0;
-  const first=Math.round(offset*rate);
-  const smoothing=1-Math.exp(-2*Math.PI*(soft?1800:3400)/rate);
-  for(let i=first;i<data.length;i++){
-   const t=(i-first)/rate,phase=2*Math.PI*t*scale;
-   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-   grain+=smoothing*(seed/2147483648-1-grain);
-   const contact=grain*1.6*Math.exp(-440*t);
-   const body=.65*Math.exp(-175*t)*Math.sin(phase*302)
-             +.36*Math.exp(-268*t)*Math.sin(phase*681)
-             +.18*Math.exp(-340*t)*Math.sin(phase*1327);
-   data[i]+=weight*(contact+body)*(1-Math.exp(-4200*t));
-  }
+ const buffer=audio.createBuffer(1,Math.ceil(rate*(soft ? .060:.145)),rate);
+ const s=buffer.getChannelData(0);
+ let seed=soft?4301:release?8167:1024;
+ const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2147483648-1);
+ // Inharmonic partials of the metal shell. The light spring outlasts the contact.
+ const modes=[
+  [3068,.060,.0035],[3830,.145,.0043],[4595,.28,.0065],[4938,.165,.0074],
+  [5688,.122,.0041],[6241,.111,.0063],[7270,.103,.0037],[8482,.074,.004],
+  [9860,.068,.0026],[11630,.032,.0018]
+ ];
+ const tau=2*Math.PI;
+ function strike(ms,force,tune,decay){
+   const offset=Math.round(rate*ms*.001);
+   const end=Math.min(s.length,offset+Math.ceil(.080*decay*rate));
+   const phase=modes.map(()=>rand()*2.3);
+   for(let i=offset;i<end;i++){
+     const t=(i-offset)/rate;
+     let sample=0;
+     for(let j=0;j<modes.length;j++){
+       const [f,weight,time]=modes[j];
+       const hz=f*tune;
+       if(hz>rate*.44)continue;
+       const a=tau*hz*(t+.000015*(1-Math.exp(-t*600)));
+       sample+=weight*Math.sin(a+phase[j])*Math.exp(-t/(time*decay));
+     }
+     s[i]+=force*sample*(1-Math.exp(-t*24500));
+   }
  }
- if(soft)tap(0,1,1.38);
- else{tap(0,.56,1.54);tap(.009,1,.88);tap(.015,.17,1.12)}
- const peak=data.reduce((a,b)=>Math.max(a,Math.abs(b)),.001);
- const level=(soft ? .083 : .54)/peak;
- for(let i=0;i<data.length;i++)data[i]*=level;
+ // Hard point of contact and a quiet, finely textured stroke between the stops.
+ function friction(ms,duration,level,impact){
+   const start=Math.round(ms*.001*rate);
+   const size=Math.round(duration*.001*rate);
+   let a=0,b=0;
+   const k=1-Math.exp(-tau*8800/rate);
+   for(let i=0;i<size&&start+i<s.length;i++){
+     const u=i/size;
+     a+=k*(rand()-a);b+=k*(a-b);
+     s[start+i]+=level*b*(impact ? Math.exp(-u*6)*(1-Math.exp(-120*u)) : Math.sin(Math.PI*u)**1.4);
+   }
+ }
+ if(soft){
+   friction(0,3.5,.30,true);
+   strike(0,1,1.08,.57);
+   strike(1.1,.13,1.18,.52);
+ }else{
+   const lock=release?26.5:32;
+   const tuning=release?1.068:1;
+   friction(0,4,.66,true);
+   strike(0,.53,tuning*1.07,.64);
+   strike(1.7,.21,tuning*1.18,.44);
+   friction(.5,lock,.078,false);
+   strike(lock-3.9,.11,tuning*.969,.5);
+   friction(lock,5,.99,true);
+   strike(lock,1,tuning,1.20);
+   strike(lock+.72,.35,tuning*1.14,.65);
+   strike(lock+3.2,.2,tuning*.97,.71);
+   strike(lock+7.7,.065,1.24,.54);
+   strike(lock+12.4,.036,1.06,.74);
+ }
+ // Two high-pass filter stages keep the click clear of hollow low frequencies.
+ for(const [frequency,type] of [[2900,1],[2880,1],[10200,-1]]){
+    const w=tau*Math.min(frequency,rate*.425)/rate;
+    const c=Math.cos(w),a=Math.sin(w)/Math.SQRT2;
+    const k=(1+type*c)/(2*(1+a));
+    const p=2*c/(1+a),q=(1-a)/(1+a);
+    let x1=0,x2=0,y1=0,y2=0;
+    for(let i=0;i<s.length;i++){
+      const x=s[i];
+      const y=k*(x-2*type*x1+x2)+p*y1-q*y2;
+      x2=x1;x1=x;y2=y1;y1=y;s[i]=y;
+    }
+ }
+ let peak=.0001;
+ for(let i=0;i<s.length;i++){
+    s[i]*=Math.min(1,(s.length-1-i)/(.006*rate));
+    peak=Math.max(peak,Math.abs(s[i]));
+ }
+ const scale=(soft ? .05 : release ? .435 : .43)/peak;
+ for(let i=0;i<s.length;i++)s[i]*=scale;
  return buffer;
+}
+function nextPenClick(){
+ const position=latch;
+ latch=1-latch;
+ return penClicks[position]??=makeContact(false,position===1);
 }
 function hush(){
  if(!playing)return;
@@ -1669,7 +1644,7 @@ function sound(soft){
   function play(){
    if(request!==soundRequest||!soundOn||document.hidden||performance.now()-when>180)return;
    const source=audio.createBufferSource(),gain=audio.createGain();
-   source.buffer=soft?(hoverTone??=makeContact(true)):(pressTone??=makeContact(false));
+   source.buffer=soft?(hoverTone??=makeContact(true)):nextPenClick();
    source.connect(gain);gain.connect(audio.destination);
    source.onended=()=>{if(playing?.source===source)playing=null};
    const delay=playing ? .003 : 0;
@@ -1778,7 +1753,6 @@ function cardFor(item){
  const link=document.createElement('a');link.className='tile-link';link.href='#portrait-'+item.id;
  link.innerHTML='<span class="frame"><img alt="" width="900" height="900" decoding="async" loading="lazy"></span><span class="caption"><span class="name"></span><span class="house"></span></span>';
  link.querySelector('img').src=item.src;
- addPreview(link.querySelector('.frame'),item.id);
  link.querySelector('.name').textContent=item.name;
  link.querySelector('.house').textContent=item.house;
  link.setAttribute('aria-label','View '+item.name+', '+item.house);
@@ -1802,7 +1776,6 @@ function redraw(append=false){
  $('#results').textContent=results.length+' found';
  $('#announce').textContent=results.length+(results.length===1?' portrait':' portraits')+(house?' in '+house:'');
  if(!append){
-  grid.querySelectorAll('[data-idle]').forEach(forgetPreview);
   grid.replaceChildren();
  }
  const previous=grid.childElementCount;
@@ -1888,7 +1861,6 @@ function showRecord(id){
   a.href=url;a.textContent=label+' ↗';a.target='_blank';a.rel='noopener noreferrer';box.append(a);
  }
  if(!record || !/^[a-f0-9]{64}i[0-9]+$/.test(record.inscription)){
-  box.append('Saving this portrait doesn’t reserve it.');
   link('View collection on Gamma',$('#gamma').href);
   return;
  }
@@ -1980,15 +1952,54 @@ document.addEventListener('keydown',e=>{
  else if(primary.classList.contains('open')){setMenu(false);menu.focus()}
  else if(!$('#searchStrip').hidden)$('#cancelQuery').click();
 });
+// Shuffle only the order on screen. Saved portraits and URLs use permanent file IDs.
+function shuffledPortraits(sources){
+ const items=sources.slice();
+ if(items.length<2)return items;
+ for(let i=items.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [items[i],items[j]]=[items[j],items[i]];
+ }
+ // Avoid the same opening portrait on consecutive visits, even after a cached return.
+ const key='dialer.forders.first.v1';
+ const recent=new Set([all[0]?.id]);
+ try{recent.add(Number(localStorage.getItem(key)))}catch{}
+ if(recent.has(items[0].id)){
+  const choices=items.filter(row=>!recent.has(row.id));
+  if(choices.length){
+   const i=items.indexOf(choices[Math.floor(Math.random()*choices.length)]);
+   [items[0],items[i]]=[items[i],items[0]];
+  }
+ }
+ try{localStorage.setItem(key,String(items[0].id))}catch{}
+ return items;
+}
+function loadPortraitOrder(sources){
+ all=shuffledPortraits(sources);
+ if(location.hash==='#allodic'){
+  const index=all.findIndex(item=>item.id===1);
+  if(index>=0)visibleCount=Math.max(visibleCount,pageSize*Math.ceil((index+1)/pageSize));
+ }
+}
+// Back/forward cache restores an existing document without running init again.
+window.addEventListener('pageshow',e=>{
+ if(!e.persisted||!all.length)return;
+ loadPortraitOrder(all);
+ redraw();
+ if(dialog.open && current){
+  const included=new Set(sequence);
+  sequence=all.filter(item=>included.has(item));
+  if(returnTo!==focused)returnTo=grid.querySelector('a[href="#portrait-'+current.id+'"]')||$('#galleryTitle');
+  displayItem(current);
+ }
+ if(location.hash==='#allodic')$('#allodic')?.scrollIntoView({block:'center',behavior:'instant'});
+});
+
 function init(){
  try{
   const rows=collection;
   const sources=rows.map(({file,meta})=>({id:parseInt(file,10),name:meta.name,src:portraits[file],attributes:meta.attributes,house:meta.attributes.find(a=>a.trait_type==='House').value}));
-  // A salon hang mixes the three Houses. File IDs and on-chain names stay untouched.
-  const opening=[2,31,50,13,28,41,1,22,48,18,36,51];
-  const hang=new Set(opening);
-  for(let i=1;i<=20;i++)for(const n of [i,i+20,i+40])hang.add(n);
-  all=[...hang].map(n=>sources.find(r=>r.id===n));
+  loadPortraitOrder(sources);
   saved=new Set([...saved].filter(n=>all.some(r=>r.id===n)));
   redraw();deepLink();
   if(location.hash==='#allodic')$('#allodic')?.scrollIntoView({block:'center',behavior:'instant'});
