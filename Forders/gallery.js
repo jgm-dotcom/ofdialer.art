@@ -1514,7 +1514,12 @@ for(const [i,id] of [2,22,41].entries())portraits[id+'.webp']=document.querySele
 const focused=$('#featured'), stage=$('.stage');
 const menu=$('#menu'), primary=$('#primary'), houseButton=$('#houses'), houseMenu=$('#houseMenu');
 const grid=$('#grid'), savedButton=$('#saved'), query=$('#query'), dialog=$('#detail');
-const pageSize=12, storeKey='dialer.forders.saved.v1';
+const storeKey='dialer.forders.saved.v1';
+const wideGallery=matchMedia('(min-width:901px)');
+function batchSize(){
+ return wideGallery.matches?(grid.classList.contains('compact')?18:15):12;
+}
+let pageSize=batchSize();
 let all=[], house='', savedOnly=false, visibleCount=pageSize, results=[], sequence=[], current=null;
 let saved=new Set(), storageOK=true, toastTimer, returnTo=null, detailOrigin='';
 try{saved=new Set(JSON.parse(localStorage.getItem(storeKey)||'[]'))}catch{storageOK=false}
@@ -1752,10 +1757,9 @@ function cardFor(item){
  const art=document.createElement('article');art.className='tile';
  if(item.id===1)art.id='allodic';
  const link=document.createElement('a');link.className='tile-link';link.href='#portrait-'+item.id;
- link.innerHTML='<span class="frame"><img alt="" width="900" height="900" decoding="async" loading="lazy"></span><span class="caption"><span class="name"></span><span class="house"></span></span>';
+ link.innerHTML='<span class="frame"><img alt="" width="900" height="900" decoding="async" loading="lazy"></span><span class="caption"><span class="name"></span></span>';
  link.querySelector('img').src=item.src;
  link.querySelector('.name').textContent=item.name;
- link.querySelector('.house').textContent=item.house;
  link.setAttribute('aria-label','View '+item.name+', '+item.house);
  link.onclick=e=>{
    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -1829,21 +1833,31 @@ $('#cancelQuery').onclick=()=>{setSearch(false);visibleCount=pageSize;redraw();$
 query.oninput=()=>{visibleCount=pageSize;redraw()};
 $('#layout').onclick=()=>{
  const small=grid.classList.toggle('compact');
+ fitRows();
  $('#layout').setAttribute('aria-pressed',small);
  $('#layout').setAttribute('aria-label',small?'Larger portraits':'Compact grid');
  $('#layout').title=small?'Larger portraits':'Compact grid with favourites';
  $('#layout use').setAttribute('href',small?'#tiles':'#compact');
 };
 
-function enlarge(on){
- dialog.classList.toggle('enlarged',on);
- $('#zoom').setAttribute('aria-pressed',on);
- $('#zoom').setAttribute('aria-label',on?'Fit portrait':'Enlarge portrait');
- $('#zoom use').setAttribute('href',on?'#mini':'#expand');
- dialog.scrollTop=0;
- const area=document.querySelector(".photo");
- if(on){area.scrollLeft=(area.scrollWidth-area.clientWidth)/2;area.scrollTop=(area.scrollHeight-area.clientHeight)*.4;}
+// Keep whole rows when the number of columns changes.
+function fitRows(){
+ const next=batchSize();
+ if(next===pageSize)return;
+ visibleCount=next*Math.ceil(visibleCount/pageSize);
+ pageSize=next;
+ if(all.length){
+  redraw();
+  if(dialog.open&&returnTo!==focused) returnTo=grid.querySelector('a[href="#portrait-'+current.id+'"]')||$('#galleryTitle');
+ }
 }
+wideGallery.addEventListener('change',fitRows);
+// Read the normal gallery's width before modal scroll locking. The same CSS
+// columns and gaps size the picture even when opened via a direct link.
+function measureGallery(){
+ dialog.style.setProperty('--gallery-width',grid.getBoundingClientRect().width+'px');
+}
+window.addEventListener('resize',()=>{if(dialog.open)measureGallery()});
 // Only add confirmed matches by portrait file number. Omit unknown fields.
 // Record fields: inscription, address, listing (Gamma URL), checkedAt (ISO UTC).
 const records = new Map();
@@ -1901,7 +1915,7 @@ function openDetail(item,within,from,push=true){
  returnTo=from;sequence=within.slice();
  detailOrigin=push?location.hash:'';
  if(push)history.pushState({folio:true},'','#portrait-'+item.id);
- enlarge(false);displayItem(item);dialog.showModal();
+ measureGallery();displayItem(item);dialog.showModal();dialog.scrollTop=0;
 }
 function step(by){
  if(sequence.length<2)return;
@@ -1930,16 +1944,15 @@ function deepLink(){
 window.addEventListener('popstate',deepLink);
 window.addEventListener('hashchange',deepLink);
 focused.onclick=()=>openDetail(all.find(v=>v.id===22),all,focused);
-$('#zoom').onclick=()=>enlarge(!dialog.classList.contains('enlarged'));
 $('#next').onclick=()=>step(1);
 $('#prev').onclick=()=>step(-1);
 $('.close').onclick=closeDetail;
-dialog.oncancel=e=>{e.preventDefault();if(dialog.classList.contains('enlarged'))enlarge(false);else closeDetail()};
+dialog.oncancel=e=>{e.preventDefault();closeDetail()};
 dialog.onclick=e=>{if(e.target===dialog)closeDetail()};
 let start=null;
-$('#zoom').addEventListener('touchstart',e=>start=e.touches.length===1?e.touches[0]:null,{passive:true});
-$('#zoom').addEventListener('touchend',e=>{
- if(!start||e.touches.length||dialog.classList.contains("enlarged"))return;
+$('.photo').addEventListener('touchstart',e=>start=e.touches.length===1?e.touches[0]:null,{passive:true});
+$('.photo').addEventListener('touchend',e=>{
+ if(!start||e.touches.length)return;
  const t=e.changedTouches[0],dx=t.clientX-start.clientX,dy=t.clientY-start.clientY;
  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){e.preventDefault();step(dx<0?1:-1)}
  start=null;
