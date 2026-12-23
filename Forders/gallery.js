@@ -1787,26 +1787,24 @@ function redraw(append=false){
  if(!results.length){
   const noneYet=savedOnly&&!saved.size;
   $('#empty h3').textContent=noneYet?'Your folio is empty':'No matching portraits';
-  $('#empty p').textContent=noneYet?'Use the heart on a portrait to keep it here.':'Try another name or choose a different House.';
+  $('#empty p').textContent=noneYet?'Use the hearts in compact grid view to save portraits.':'Try another name or choose a different House.';
   $('#reset').textContent=noneYet?'Browse collection':'Clear filters';
  }
  if(append)grid.children[previous]?.querySelector('a').focus({preventScroll:true});
 }
-function toggleSaved(item,trigger){
+function toggleSaved(item,like){
  const old=saved.has(item.id);
  if(old)saved.delete(item.id);else saved.add(item.id);
  try{localStorage.setItem(storeKey,JSON.stringify([...saved]));storageOK=true}catch{storageOK=false}
  savedState();
- const like=grid.querySelector('a[href="#portrait-'+item.id+'"] + button');
- if(like)like.setAttribute('aria-pressed',!old);
+ like.setAttribute('aria-pressed',!old);
  if(savedOnly&&old){
-  const index=[...grid.children].indexOf(like?.closest('article'));
+  const index=[...grid.children].indexOf(like.closest('article'));
   redraw();
   const ref=grid.children[Math.min(index,grid.children.length-1)]?.querySelector('.like')||$('#reset');
-  if(dialog.open)returnTo=ref;else ref.focus({preventScroll:true});
+  ref.focus({preventScroll:true});
  }
- if(dialog.open)paintSave();
- else announce((old?'Removed '+item.name+' from saved':item.name+' saved')+(storageOK?'':' for this session'));
+ announce((old?'Removed '+item.name+' from saved':item.name+' saved')+(storageOK?'':' for this session'));
 }
 function setSearch(enabled){
  $('#searchStrip').hidden=!enabled;
@@ -1833,14 +1831,10 @@ $('#layout').onclick=()=>{
  const small=grid.classList.toggle('compact');
  $('#layout').setAttribute('aria-pressed',small);
  $('#layout').setAttribute('aria-label',small?'Larger portraits':'Compact grid');
+ $('#layout').title=small?'Larger portraits':'Compact grid with favourites';
  $('#layout use').setAttribute('href',small?'#tiles':'#compact');
 };
 
-function paintSave(){
- const keep=$('#keep'),yes=saved.has(current.id);
- keep.setAttribute('aria-pressed',yes);
- $('#keep span').textContent=yes?'Saved':'Save portrait';
-}
 function enlarge(on){
  dialog.classList.toggle('enlarged',on);
  $('#zoom').setAttribute('aria-pressed',on);
@@ -1872,10 +1866,9 @@ function showRecord(id){
   const a=document.createElement('a');
   a.href=url;a.textContent=label+' ↗';a.target='_blank';a.rel='noopener noreferrer';box.append(a);
  }
- if(!record || !/^[a-f0-9]{64}i[0-9]+$/.test(record.inscription)){
-  link('View collection on Gamma',$('#gamma').href);
-  return;
- }
+ const confirmed=Boolean(record && /^[a-f0-9]{64}i[0-9]+$/.test(record.inscription));
+ $('#portraitMint').hidden=confirmed;
+ if(!confirmed)return;
  const age=Date.now()-Date.parse(record.checkedAt);
  const recent=age>=0 && age<3600000;
  const listed=recent && /^https:\/\/gamma\.io\/ordinals\//.test(record.listing);
@@ -1901,7 +1894,6 @@ function displayItem(item){
  const n=sequence.indexOf(item);
  $('#position').textContent=(n+1)+' / '+sequence.length;
  $('#prev').disabled=$('#next').disabled=sequence.length<2;
- paintSave();
  document.title=item.name+' · Forders by Dialer';
 }
 function openDetail(item,within,from,push=true){
@@ -1938,7 +1930,6 @@ function deepLink(){
 window.addEventListener('popstate',deepLink);
 window.addEventListener('hashchange',deepLink);
 focused.onclick=()=>openDetail(all.find(v=>v.id===22),all,focused);
-$('#keep').onclick=()=>toggleSaved(current,$('#keep'));
 $('#zoom').onclick=()=>enlarge(!dialog.classList.contains('enlarged'));
 $('#next').onclick=()=>step(1);
 $('#prev').onclick=()=>step(-1);

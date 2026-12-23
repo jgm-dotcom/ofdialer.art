@@ -46,7 +46,7 @@ button:disabled{opacity:.4;cursor:default}
 .nav a,.nav button,.tools button,footer a,.switch button,.like,.filters button{transition:color .18s}
 .nav a:hover,.nav button:hover,.nav [aria-expanded=true],.nav [aria-pressed=true],footer a:hover,.switch button:enabled:hover,.tools button:hover,.tools [aria-expanded=true],.tools [aria-pressed=true]{color:var(--gold)}
 #savedCount{font-size:.88rem;color:var(--gold)}
-#saved[data-has-saved] svg,#keep[aria-pressed=true] svg,.like[aria-pressed=true] svg{fill:var(--saved-heart);stroke:var(--saved-heart)}
+#saved[data-has-saved] svg,.like[aria-pressed=true] svg{fill:var(--saved-heart);stroke:var(--saved-heart)}
 #menu{display:none}
 .houses{position:relative}
 .houses>button{gap:6px}
@@ -101,16 +101,16 @@ h2{font:400 clamp(2.2rem,3.4vw,4.8rem)/1.09 var(--title);letter-spacing:-.025em}
 .frame{display:block;position:relative;overflow:hidden;background:#020407;box-shadow:0 6px 25px #0005;outline:1px solid var(--forders-blue);outline-offset:-1px}
 .frame img{aspect-ratio:1;width:100%}
 .tile-link:is(:hover,:focus-visible) .frame{outline-color:#35516c}
-.caption{display:block;margin-top:1.1rem;padding-right:32px}
+.caption{display:block;margin-top:1.1rem}
 .name{font:400 clamp(1.25rem,1.7vw,2rem)/1.2 var(--title);letter-spacing:.1em;color:var(--ink);overflow-wrap:anywhere}
 .house{display:block;margin-top:5px;font-size:.96rem;letter-spacing:.04em;color:var(--muted)}
-.like{position:absolute;right:-9px;bottom:8px;width:42px;height:42px;color:var(--muted)}
-.like .icon{width:20px}
+.like{display:none;width:42px;height:42px;color:var(--muted)}
+.like .icon{width:12px;height:12px;stroke-width:1.75}
 .like:hover,.like[aria-pressed=true]{color:var(--gold)}
 .compact .name{font-size:clamp(1rem,1.33vw,1.4rem);letter-spacing:.06em}
 .compact .house{font-size:.88rem}
-.compact .like{bottom:3px}
-.compact .caption{margin-top:12px}
+.compact .like{display:inline-flex;position:absolute;right:-8px;bottom:3px}
+.compact .caption{margin-top:12px;padding-right:32px}
 .more,.empty{text-align:center;margin-top:clamp(38px,4vw,75px);display:flex;flex-direction:column;align-items:center;gap:17px}
 .more span{font-size:.9375rem;color:var(--muted)}
 .more button{min-width:202px}
@@ -144,8 +144,6 @@ dialog::backdrop{background:#030302e6;backdrop-filter:blur(10px)}
 #traits div{display:flex;gap:12px;justify-content:space-between;padding-block:clamp(10px,1.35vh,19px);border-bottom:1px solid var(--line);align-items:baseline}
 #traits dt{color:var(--muted);font-size:.94rem}
 #traits dd{text-align:right}
-#keep{width:100%;margin-top:1.6rem;padding-block:.89rem}
-#keep .icon{width:18px;height:18px}
 .switch{margin-top:1.5rem;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
 .switch button{height:44px}
 #prev{justify-self:start}
@@ -226,7 +224,6 @@ dialog.enlarged{width:min(96vw,92dvh,1260px)}
  .info{padding:17px 22px 7px}
  .info h2{margin:0 0 12px;font-size:2rem}
  #traits div{padding-block:5px}
- #keep{margin-top:13px;padding-block:.73em;font-size:.81rem}
  .switch{margin-top:4px}
  dialog.enlarged #zoom{width:100%}
 }
@@ -238,12 +235,15 @@ dialog.enlarged{width:min(96vw,92dvh,1260px)}
  h2{font-size:clamp(1.8rem,7.85vw,2.5rem)}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 14px}
  .grid.compact{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 9px}
- .caption{padding-right:25px;margin-top:10px}
+ .caption{margin-top:10px}
  .name{font-size:1.14rem;letter-spacing:.055em}
  .house{font-size:.875rem;margin-top:2px;letter-spacing:.025em}
- .like{bottom:2px;right:-9px;width:36px}
- .like .icon{width:17px}
- .compact .like,.compact .house{display:none}
+ .grid.compact{row-gap:8px}
+ .compact .tile{display:flex;flex-direction:column;align-items:center;text-align:center}
+ .compact .tile-link{width:100%}
+ .compact .like{position:static;margin-top:auto}
+ .compact .like .icon{width:10.2px;height:10.2px}
+ .compact .house{display:none}
  .compact .caption{padding-right:0;margin-top:8px}
  .compact .name{font-size:.96rem;letter-spacing:.03em}
  .search-strip{gap:10px}
@@ -261,7 +261,7 @@ dialog.enlarged{width:min(96vw,92dvh,1260px)}
  .intro p{font-size:.94rem}
  .tools{gap:0}
  .intro em{display:none}
- .like{transform:scale(.92)}
+ .compact .name{font-size:.875rem;letter-spacing:0}
 }
 @media(prefers-reduced-motion:reduce){
  :root{scroll-behavior:auto}
@@ -278,7 +278,6 @@ dialog.enlarged{width:min(96vw,92dvh,1260px)}
 #provenance>span{flex-basis:100%}
 #provenance a{color:var(--gold);text-underline-offset:.25em}
 #provenance a:hover{text-decoration:underline}
-.details #keep{margin-top:1rem}
 
 #sound{justify-content:center;margin-right:12px}
 #sound[aria-pressed=true] .silent,#sound[aria-pressed=false] .audible{display:none}
@@ -364,14 +363,14 @@ h1{
 .explore:hover{text-decoration:underline;text-underline-offset:5px}
 
 /* Mint on Gamma. Echo the cover's gold rim and midnight-blue interior. */
-:where(#gamma,.cover-mint){
+:where(#gamma,.cover-mint,#portraitMint){
  display:inline-flex;align-items:center;justify-content:center;
  flex:none;position:relative;isolation:isolate;width:194px;min-height:44px;
  font:400 .875rem/1.25 Text,Arial,sans-serif;color:#f6dfb2;
  white-space:nowrap;text-transform:uppercase;letter-spacing:.115em;padding-left:.115em;
  transition:color .2s;
 }
-:where(#gamma,.cover-mint)::before{
+:where(#gamma,.cover-mint,#portraitMint)::before{
  content:"";position:absolute;inset:1px 0;z-index:-1;
  border:1px solid transparent;border-radius:4px;
  background:
@@ -379,9 +378,9 @@ h1{
    linear-gradient(114deg,#95642f,#edc787 16%,#a67d46 42%,#886130 67%,#efd296 91%,#a1753d) border-box;
  transition:filter .2s;
 }
-:where(#gamma,.cover-mint):is(:hover,:focus-visible)::before{filter:brightness(1.29)}
-:where(#gamma,.cover-mint):is(:hover,:focus-visible){color:#fff2d6}
-:where(#gamma,.cover-mint):active::before{filter:brightness(.86)}
+:where(#gamma,.cover-mint,#portraitMint):is(:hover,:focus-visible)::before{filter:brightness(1.29)}
+:where(#gamma,.cover-mint,#portraitMint):is(:hover,:focus-visible){color:#fff2d6}
+:where(#gamma,.cover-mint,#portraitMint):active::before{filter:brightness(.86)}
 @media(max-width:620px){
  #gamma{width:164px;font-size:.85rem;letter-spacing:.09em;padding-left:.09em}
 }
@@ -422,7 +421,7 @@ h1{
 @media(max-width:440px){.dialer-word{height:15px}}
 @media(max-width:359px){.dialer-word{height:14px}}
 @media(forced-colors:active){
- :where(#gamma,.cover-mint)::before{border-color:ButtonText}
+ :where(#gamma,.cover-mint,#portraitMint)::before{border-color:ButtonText}
  .dialer-word{fill:CanvasText}
  .cover-title>g,.cover-title .rim{display:none}
  .cover-title>use{fill:CanvasText}
@@ -431,7 +430,7 @@ h1{
 /* Fine electrical arcs between the midnight enamel and the gold rim.
    The face, letters and outline are separate from the animated layer. */
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
- :where(#gamma,.cover-mint):not([data-finished]):not([data-look="b"],[data-look="c"])::after{
+ :where(#gamma,.cover-mint,#portraitMint):not([data-finished]):not([data-look="b"],[data-look="c"])::after{
   content:"";pointer-events:none;position:absolute;z-index:-1;inset:2px 1px;
   border-radius:3px;opacity:0;
   background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMzAwIDQzMiIgd2lkdGg9IjMwMCIgaGVpZ2h0PSI0MzIiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJpb24iPjxzdG9wIHN0b3AtY29sb3I9IiMzOTdhZTUiIHN0b3Atb3BhY2l0eT0iLjc5Ii8+PHN0b3Agb2Zmc2V0PSIuNDYiIHN0b3AtY29sb3I9IiMzNjZlZTciIHN0b3Atb3BhY2l0eT0iLjQ0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMjY1NGQ2IiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjxjbGlwUGF0aCBpZD0iY2VsbCI+PHJlY3Qgd2lkdGg9IjMwMCIgaGVpZ2h0PSI1NCIvPjwvY2xpcFBhdGg+PHBhdGggaWQ9InAwIiBkPSJNLTEgMzEgOCAyNCAxNSAyNSAxNCAyMyAyMSAyMiAzMCAxNSAzNSAxNSA0MyAxMCA0OCAxMiA1NyA4IDY1IDkgNjQgNyA3NSA2IDgyIDEgOTUgLTEiLz48cGF0aCBpZD0icDEiIGQ9Ik0tMSAzMSA4IDI0IDE1IDI1IDE0IDIzIDIxIDIyIDMwIDE1IDM1IDE1IDQ0IDExIDQ5IDExIDU0IDYgNjQgNCA3MSAtMSIvPjxwYXRoIGlkPSJwMiIgZD0iTTMwMSAxNiAyOTMgMTkgMjg2IDI5IDI4MiAyOCAyNzUgMzUgMjcwIDM2IDI3MiAzOCAyNjAgMzkgMjUzIDQ0IDI0MSA0MyAyMzcgNDYgMjMxIDQ0IDIyMCA0OSAyMTAgNDkgMjAyIDU1Ii8+PHBhdGggaWQ9InAzIiBkPSJNMzAxIDE3IDI5NCAyMCAyODYgMjkgMjgyIDI4IDI3NSAzNSAyNzAgMzYgMjcyIDM4IDI2MCAzOSAyNTMgNDQgMjQyIDQyIDIzNSA0OCAyMzIgNDcgMjI2IDU1Ii8+PHBhdGggaWQ9InA0IiBkPSJNLTEgMTcgNiAyNCA1IDI5IDEyIDMyIDE2IDM5IDI1IDM5IDMwIDQzIDM2IDQyIDQ0IDQ3IDUxIDQ2IDYwIDUwIDY3IDQ4IDc0IDUwIDc3IDQ5IDkzIDU1Ii8+PHBhdGggaWQ9InA1IiBkPSJNMCAyNiA2IDI4IDEyIDMyIDE2IDM5IDI1IDM5IDMwIDQzIDM2IDQyIDQ0IDQ3IDUxIDQ2IDYwIDUwIDY0IDQ5IDcwIDU1Ii8+PHBhdGggaWQ9InA2IiBkPSJNMzAxIDMyIDI5NCAyOSAyOTEgMjQgMjg1IDIzIDI4NyAyMSAyNzkgMjAgMjcyIDEyIDI2MyAxNCAyNTcgOSAyNDUgMTEgMjM4IDcgMjMwIDggMjI0IDUgMjE2IDYgMjA2IC0xIi8+PHBhdGggaWQ9InA3IiBkPSJNMzAxIDMxIDI5MCAyMyAyODUgMjMgMjg3IDIxIDI3OSAyMCAyNzIgMTIgMjYzIDE0IDI1NyA5IDI0NSAxMSAyMzkgNiAyMzEgNiAyMjIgLTEiLz48L2RlZnM+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAwKSIgY2xpcC1wYXRoPSJ1cmwoI2NlbGwpIj48ZWxsaXBzZSBjeD0iMCIgY3k9IjIxIiByeD0iOTgiIHJ5PSI0MyIgZmlsbD0idXJsKCNpb24pIi8+PHVzZSB4bGluazpocmVmPSIjcDAiIHN0cm9rZT0iIzI1NWVmZCIgc3Ryb2tlLXdpZHRoPSIxMyIgb3BhY2l0eT0iMC4wNDUiLz48dXNlIHhsaW5rOmhyZWY9IiNwMCIgc3Ryb2tlPSIjMjY3YWZmIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9IjAuMTEiLz48dXNlIHhsaW5rOmhyZWY9IiNwMCIgc3Ryb2tlPSIjMzM5YWZmIiBzdHJva2Utd2lkdGg9IjMuNCIgb3BhY2l0eT0iMC4yIi8+PHBhdGggZD0iTTE4IDIyIDIxIDE3IDI3IDE1IDI2IDEyIDMyIDExIDQwIDMgNDcgMU0zNSAxNSA0MiAxNyA0NiAxNSA1NCAxNiA2MiAxM002NCA3IDY2IDQgNzMgMSIgc3Ryb2tlPSIjODVjOGZmIiBzdHJva2Utd2lkdGg9Ii43NiIgb3BhY2l0eT0iLjY1Ii8+PHVzZSB4bGluazpocmVmPSIjcDAiIHN0cm9rZT0iIzYwYjZmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNyIvPjx1c2UgeGxpbms6aHJlZj0iI3AwIiBzdHJva2U9IiNkNmY0ZmYiIHN0cm9rZS13aWR0aD0iMC44MiIgb3BhY2l0eT0iMSIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDU0KSIgY2xpcC1wYXRoPSJ1cmwoI2NlbGwpIj48ZWxsaXBzZSBjeD0iMCIgY3k9IjIxIiByeD0iOTgiIHJ5PSI0MyIgZmlsbD0idXJsKCNpb24pIi8+PHVzZSB4bGluazpocmVmPSIjcDEiIHN0cm9rZT0iIzI1NWVmZCIgc3Ryb2tlLXdpZHRoPSIxMyIgb3BhY2l0eT0iMC4wNDUiLz48dXNlIHhsaW5rOmhyZWY9IiNwMSIgc3Ryb2tlPSIjMjY3YWZmIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9IjAuMTEiLz48dXNlIHhsaW5rOmhyZWY9IiNwMSIgc3Ryb2tlPSIjMzM5YWZmIiBzdHJva2Utd2lkdGg9IjMuNCIgb3BhY2l0eT0iMC4yIi8+PHBhdGggZD0iTTggMjQgMTQgMTcgMTggMTYgMjMgMTAgMjcgMTAgMjkgOE0zNSAxNSA0MCAxNyA0NCAxNiA0NyAxNyA2MCAxNCIgc3Ryb2tlPSIjODVjOGZmIiBzdHJva2Utd2lkdGg9Ii43NiIgb3BhY2l0eT0iLjY1Ii8+PHVzZSB4bGluazpocmVmPSIjcDEiIHN0cm9rZT0iIzYwYjZmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNyIvPjx1c2UgeGxpbms6aHJlZj0iI3AxIiBzdHJva2U9IiNkNmY0ZmYiIHN0cm9rZS13aWR0aD0iMC44MiIgb3BhY2l0eT0iMSIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDEwOCkiIGNsaXAtcGF0aD0idXJsKCNjZWxsKSI+PGVsbGlwc2UgY3g9IjI5MSIgY3k9IjMzIiByeD0iOTgiIHJ5PSI0MyIgZmlsbD0idXJsKCNpb24pIi8+PHVzZSB4bGluazpocmVmPSIjcDIiIHN0cm9rZT0iIzI1NWVmZCIgc3Ryb2tlLXdpZHRoPSIxMyIgb3BhY2l0eT0iMC4wNDUiLz48dXNlIHhsaW5rOmhyZWY9IiNwMiIgc3Ryb2tlPSIjMjY3YWZmIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9IjAuMTEiLz48dXNlIHhsaW5rOmhyZWY9IiNwMiIgc3Ryb2tlPSIjMzM5YWZmIiBzdHJva2Utd2lkdGg9IjMuNCIgb3BhY2l0eT0iMC4yIi8+PHBhdGggZD0iTTI4NiAyOSAyODUgMzQgMjc5IDM3IDI3OSA0MSAyNzEgNDQgMjY2IDUxIDI1MyA1NU0yNjAgMzkgMjUxIDM3IDI0OCAzOSAyMzggMzhNMjIwIDQ5IDIxMyA0NiAyMDkgNDcgMjA0IDQ1IDE5MiA0NSIgc3Ryb2tlPSIjODVjOGZmIiBzdHJva2Utd2lkdGg9Ii43NiIgb3BhY2l0eT0iLjY1Ii8+PHVzZSB4bGluazpocmVmPSIjcDIiIHN0cm9rZT0iIzYwYjZmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG9wYWNpdHk9IjAuNyIvPjx1c2UgeGxpbms6aHJlZj0iI3AyIiBzdHJva2U9IiNkNmY0ZmYiIHN0cm9rZS13aWR0aD0iMC44MiIgb3BhY2l0eT0iMSIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDE2MikiIGNsaXAtcGF0aD0idXJsKCNjZWxsKSI+PGVsbGlwc2UgY3g9IjI5MSIgY3k9IjMzIiByeD0iOTgiIHJ5PSI0MyIgZmlsbD0idXJsKCNpb24pIi8+PHVzZSB4bGluazpocmVmPSIjcDMiIHN0cm9rZT0iIzI1NWVmZCIgc3Ryb2tlLXdpZHRoPSIxMyIgb3BhY2l0eT0iMC4wNDUiLz48dXNlIHhsaW5rOmhyZWY9IiNwMyIgc3Ryb2tlPSIjMjY3YWZmIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9IjAuMTEiLz48dXNlIHhsaW5rOmhyZWY9IiNwMyIgc3Ryb2tlPSIjMzM5YWZmIiBzdHJva2Utd2lkdGg9IjMuNCIgb3BhY2l0eT0iMC4yIi8+PHBhdGggZD0iTTI4NiAyOSAyODUgMzYgMjgxIDM5IDI4MyA0MCAyNzQgNDYgMjcxIDUwIDI2NCA1NE0yNTMgNDQgMjQ1IDQ4IDIzOSA0OCAyMzUgNTEiIHN0cm9rZT0iIzg1YzhmZiIgc3Ryb2tlLXdpZHRoPSIuNzYiIG9wYWNpdHk9Ii42NSIvPjx1c2UgeGxpbms6aHJlZj0iI3AzIiBzdHJva2U9IiM2MGI2ZmYiIHN0cm9rZS13aWR0aD0iMS41IiBvcGFjaXR5PSIwLjciLz48dXNlIHhsaW5rOmhyZWY9IiNwMyIgc3Ryb2tlPSIjZDZmNGZmIiBzdHJva2Utd2lkdGg9IjAuODIiIG9wYWNpdHk9IjEiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAyMTYpIiBjbGlwLXBhdGg9InVybCgjY2VsbCkiPjxlbGxpcHNlIGN4PSI0MSIgY3k9IjUyIiByeD0iOTgiIHJ5PSI0MyIgZmlsbD0idXJsKCNpb24pIi8+PHVzZSB4bGluazpocmVmPSIjcDQiIHN0cm9rZT0iIzI1NWVmZCIgc3Ryb2tlLXdpZHRoPSIxMyIgb3BhY2l0eT0iMC4wNDUiLz48dXNlIHhsaW5rOmhyZWY9IiNwNCIgc3Ryb2tlPSIjMjY3YWZmIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9IjAuMTEiLz48dXNlIHhsaW5rOmhyZWY9IiNwNCIgc3Ryb2tlPSIjMzM5YWZmIiBzdHJva2Utd2lkdGg9IjMuNCIgb3BhY2l0eT0iMC4yIi8+PHBhdGggZD0iTTEyIDMyIDkgMzYgMTIgMzkgMTIgNDQgMjAgNDcgMjAgNTJNMzYgNDIgNDMgMzggNDkgNDAgNTUgMzhNNTEgNDYgNjAgNDMgNjUgNDUgNzMgNDIgODEgNDIgODggMzkiIHN0cm9rZT0iIzg1YzhmZiIgc3Ryb2tlLXdpZHRoPSIuNzYiIG9wYWNpdHk9Ii42NSIvPjx1c2UgeGxpbms6aHJlZj0iI3A0IiBzdHJva2U9IiM2MGI2ZmYiIHN0cm9rZS13aWR0aD0iMS41IiBvcGFjaXR5PSIwLjciLz48dXNlIHhsaW5rOmhyZWY9IiNwNCIgc3Ryb2tlPSIjZDZmNGZmIiBzdHJva2Utd2lkdGg9IjAuODIiIG9wYWNpdHk9IjEiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAyNzApIiBjbGlwLXBhdGg9InVybCgjY2VsbCkiPjxlbGxpcHNlIGN4PSI0MSIgY3k9IjUyIiByeD0iOTgiIHJ5PSI0MyIgZmlsbD0idXJsKCNpb24pIi8+PHVzZSB4bGluazpocmVmPSIjcDUiIHN0cm9rZT0iIzI1NWVmZCIgc3Ryb2tlLXdpZHRoPSIxMyIgb3BhY2l0eT0iMC4wNDUiLz48dXNlIHhsaW5rOmhyZWY9IiNwNSIgc3Ryb2tlPSIjMjY3YWZmIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9IjAuMTEiLz48dXNlIHhsaW5rOmhyZWY9IiNwNSIgc3Ryb2tlPSIjMzM5YWZmIiBzdHJva2Utd2lkdGg9IjMuNCIgb3BhY2l0eT0iMC4yIi8+PHBhdGggZD0iTTI1IDM5IDI5IDM2IDMxIDM3IDM3IDMzTTQ0IDQ3IDQyIDUwIDQ1IDU0TTYwIDUwIDY5IDQ4IDcyIDQ5IDgxIDQ3IDg1IDQ4IiBzdHJva2U9IiM4NWM4ZmYiIHN0cm9rZS13aWR0aD0iLjc2IiBvcGFjaXR5PSIuNjUiLz48dXNlIHhsaW5rOmhyZWY9IiNwNSIgc3Ryb2tlPSIjNjBiNmZmIiBzdHJva2Utd2lkdGg9IjEuNSIgb3BhY2l0eT0iMC43Ii8+PHVzZSB4bGluazpocmVmPSIjcDUiIHN0cm9rZT0iI2Q2ZjRmZiIgc3Ryb2tlLXdpZHRoPSIwLjgyIiBvcGFjaXR5PSIxIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMzI0KSIgY2xpcC1wYXRoPSJ1cmwoI2NlbGwpIj48ZWxsaXBzZSBjeD0iMjcwIiBjeT0iNCIgcng9Ijk4IiByeT0iNDMiIGZpbGw9InVybCgjaW9uKSIvPjx1c2UgeGxpbms6aHJlZj0iI3A2IiBzdHJva2U9IiMyNTVlZmQiIHN0cm9rZS13aWR0aD0iMTMiIG9wYWNpdHk9IjAuMDQ1Ii8+PHVzZSB4bGluazpocmVmPSIjcDYiIHN0cm9rZT0iIzI2N2FmZiIgc3Ryb2tlLXdpZHRoPSI3IiBvcGFjaXR5PSIwLjExIi8+PHVzZSB4bGluazpocmVmPSIjcDYiIHN0cm9rZT0iIzMzOWFmZiIgc3Ryb2tlLXdpZHRoPSIzLjQiIG9wYWNpdHk9IjAuMiIvPjxwYXRoIGQ9Ik0yOTEgMjQgMjkyIDE2IDI4NiAxNCAyODEgOCAyNzYgOSAyNjggLTFNMjcyIDEyIDI3MSA5IDI2NSA3IDI2MCAxTTI1NyA5IDI0OSAxNCAyNDUgMTMgMjM5IDE2IDIzNCAxNU0yMzAgOCAyMjQgMTIgMjE1IDExIDIwOCAxNSAyMDEgMTQiIHN0cm9rZT0iIzg1YzhmZiIgc3Ryb2tlLXdpZHRoPSIuNzYiIG9wYWNpdHk9Ii42NSIvPjx1c2UgeGxpbms6aHJlZj0iI3A2IiBzdHJva2U9IiM2MGI2ZmYiIHN0cm9rZS13aWR0aD0iMS41IiBvcGFjaXR5PSIwLjciLz48dXNlIHhsaW5rOmhyZWY9IiNwNiIgc3Ryb2tlPSIjZDZmNGZmIiBzdHJva2Utd2lkdGg9IjAuODIiIG9wYWNpdHk9IjEiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAzNzgpIiBjbGlwLXBhdGg9InVybCgjY2VsbCkiPjxlbGxpcHNlIGN4PSIyNzAiIGN5PSI0IiByeD0iOTgiIHJ5PSI0MyIgZmlsbD0idXJsKCNpb24pIi8+PHVzZSB4bGluazpocmVmPSIjcDciIHN0cm9rZT0iIzI1NWVmZCIgc3Ryb2tlLXdpZHRoPSIxMyIgb3BhY2l0eT0iMC4wNDUiLz48dXNlIHhsaW5rOmhyZWY9IiNwNyIgc3Ryb2tlPSIjMjY3YWZmIiBzdHJva2Utd2lkdGg9IjciIG9wYWNpdHk9IjAuMTEiLz48dXNlIHhsaW5rOmhyZWY9IiNwNyIgc3Ryb2tlPSIjMzM5YWZmIiBzdHJva2Utd2lkdGg9IjMuNCIgb3BhY2l0eT0iMC4yIi8+PHBhdGggZD0iTTI4MSAyMCAyODAgMTYgMjgyIDE0IDI3NyA5IDI3MyA5IDI2OSA0TTI1NyA5IDI1NSA2IDI0OSA2IDI0NSAwTTI0NSAxMSAyNDEgMTQgMjM2IDEyIDIzMSAxNCAyMTkgMTIiIHN0cm9rZT0iIzg1YzhmZiIgc3Ryb2tlLXdpZHRoPSIuNzYiIG9wYWNpdHk9Ii42NSIvPjx1c2UgeGxpbms6aHJlZj0iI3A3IiBzdHJva2U9IiM2MGI2ZmYiIHN0cm9rZS13aWR0aD0iMS41IiBvcGFjaXR5PSIwLjciLz48dXNlIHhsaW5rOmhyZWY9IiNwNyIgc3Ryb2tlPSIjZDZmNGZmIiBzdHJva2Utd2lkdGg9IjAuODIiIG9wYWNpdHk9IjEiLz48L2c+PC9zdmc+") 0 0 / 100% 800% no-repeat;
@@ -604,8 +603,28 @@ h1{
 footer .copyright{white-space:nowrap;color:#aea79b;font-size:.875rem}
 @media(min-width:761px){footer .copyright:before{content:"·";margin-inline:.7rem;color:#877760}}
 @media(max-width:760px){footer .copyright{display:block;margin-top:.22rem}}
+
+/* Share the cover's enamel finish, with the collection price on the same link. */
+#provenance:empty{display:none}
+.details{container:portrait-info / inline-size}
+#portraitMint{
+ display:flex;justify-content:space-between;gap:.3rem 1rem;width:100%;
+ min-height:54px;padding:.85rem 1rem;margin-top:1.35rem;
+ font-size:1rem;line-height:1.3;letter-spacing:.01em;text-transform:none;
+ white-space:normal;text-align:center;
+}
+#portraitMint strong{
+ font-size:1rem;font-weight:600;letter-spacing:.02em;white-space:nowrap;
+ font-variant-numeric:tabular-nums;color:var(--ink);
+}
+#portraitMint[data-finished]{justify-content:center}
+#portraitMint[data-finished] strong{display:none}
+@container portrait-info (max-width:21rem){
+ #portraitMint{flex-direction:column;justify-content:center;gap:.12rem;padding:.64rem .5rem}
+}
+@media(max-width:760px){#portraitMint{margin-top:.85rem}}
 </style>
-<script defer src="../Forders/gallery.js?v=still29"></script>
+<script defer src="../Forders/gallery.js?v=still32"></script>
 </head>
 <body id="top">
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icons" aria-hidden="true">
@@ -757,7 +776,7 @@ footer .copyright{white-space:nowrap;color:#aea79b;font-size:.875rem}
    <div class="tools">
     <button class="square" id="find" aria-label="Search portraits" aria-controls="searchStrip" aria-expanded="false"><svg class="icon"><use href="#search"/></svg></button>
     <i></i>
-    <button class="square" id="layout" aria-label="Compact grid" aria-pressed="false"><svg class="icon"><use href="#compact"/></svg></button>
+    <button class="square" id="layout" aria-label="Compact grid" title="Compact grid with favourites" aria-pressed="false"><svg class="icon"><use href="#compact"/></svg></button>
    </div>
    <a id="gamma" href="https://gamma.io/ordinals/collections/cmxwd4ref0001js08iesuttue/items" target="_blank" rel="noopener noreferrer">Mint on Gamma</a>
   </div>
@@ -825,7 +844,7 @@ footer .copyright{white-space:nowrap;color:#aea79b;font-size:.875rem}
     <h2 id="name"></h2>
     <dl id="traits"></dl>
     <div id="provenance" aria-live="polite"></div>
-    <button id="keep" class="button outline"><svg class="icon"><use href="#heart"/></svg><span>Save portrait</span></button>
+    <a id="portraitMint" href="https://gamma.io/ordinals/collections/cmxwd4ref0001js08iesuttue/items" target="_blank" rel="noopener noreferrer"><span>Mint from collection on Gamma</span> <strong>0.001 BTC</strong></a>
    </div>
    <div class="switch">
     <button id="prev">Previous</button><span aria-live="polite" id="position"></span><button id="next">Next</button>
@@ -928,7 +947,7 @@ async function countInscriptions(config){
  const meter = box.querySelector('progress');
  const count = box.querySelector('.mint-count');
  const asOf = box.querySelector('time');
- const mintLinks = document.querySelectorAll('.cover-mint,#gamma');
+ const mintLinks = document.querySelectorAll('.cover-mint,#gamma,#portraitMint');
  const total = 60;
  const day = 24 * 60 * 60 * 1000;
  const stamp = new Intl.DateTimeFormat('en-GB', { day:'numeric', month:'short', timeZone:'UTC' });
@@ -946,6 +965,12 @@ async function countInscriptions(config){
    const soldOut = valid && n === total;
    for(const link of mintLinks){
      link.toggleAttribute('data-finished',soldOut);
+     if(link.id==='portraitMint'){
+       const label=link.querySelector('span');
+       const text=soldOut?'View on Gamma':'Mint from collection on Gamma';
+       if(label.textContent!==text)label.textContent=text;
+       continue;
+     }
      const text = soldOut ? 'View on Gamma' : 'Mint on Gamma';
      if (link.lastChild.nodeType === Node.TEXT_NODE && link.lastChild.textContent !== text) link.lastChild.textContent = text;
    }
